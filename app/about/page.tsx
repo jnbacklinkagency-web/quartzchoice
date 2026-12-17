@@ -16,8 +16,8 @@ export default function Page() {
         <h1 style={{ fontSize: "clamp(32px,4.5vw,48px)", margin: "10px 0 20px" }}>About us</h1>
 
         <p>
-          Quartz Choice is an editorial shopping magazine for readers in the
-          US, UK and Canada. We compare products across home, beauty, tech,
+          Quartz Choice is an editorial shopping magazine. We compare
+          products across home, beauty, tech,
           kitchen and everyday living, and we only feature picks we would
           genuinely consider buying ourselves.
         </p>

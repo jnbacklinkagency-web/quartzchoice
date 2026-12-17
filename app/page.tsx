@@ -5,6 +5,7 @@ import { humanize, slugify } from "@/lib/site";
 import { categoryIcon } from "@/components/icons";
 import ProductCard from "@/components/ProductCard";
 import NewsletterForm from "@/components/NewsletterForm";
+import HeroCarousel from "@/components/HeroCarousel";
 import Reveal from "@/components/Reveal";
 import { EmptyState, SectionHead } from "@/components/ui";
 
@@ -20,18 +21,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <div className="wrap"><section className="hero-banner">
-        <span className="eyebrow">Curated for US · UK · Canada</span>
-        <h1>Beautiful things,<br /><em>chosen with care.</em></h1>
-        <p>
-          Honest comparisons and buying guides across home, beauty, tech and
-          everyday living — every pick researched, nothing invented.
-        </p>
-        <div className="cta">
-          <Link href="/categories" className="btn">Browse categories <ArrowRight size={17} /></Link>
-          <Link href="/guides" className="btn ghost"><BookOpen size={17} /> Latest guides</Link>
-        </div>
-      </section></div>
+      <div className="wrap"><HeroCarousel /></div>
 
       <section className="block wrap overlap">
         <SectionHead eyebrow="Shop by category" title="Every category, one standard" href="/categories" />

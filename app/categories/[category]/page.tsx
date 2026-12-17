@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
   const name = humanize(category);
   return {
     title: name,
-    description: `Our carefully chosen ${name.toLowerCase()} picks, compared honestly for US, UK and Canada shoppers.`,
+    description: `Our carefully chosen ${name.toLowerCase()} picks, compared honestly, with no invented prices or reviews.`,
     alternates: { canonical: `/categories/${category}` },
   };
 }

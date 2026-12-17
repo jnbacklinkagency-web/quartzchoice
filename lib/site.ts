@@ -2,7 +2,7 @@ export const SITE = {
   name: "Quartz Choice",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://quartzchoice.com",
   description:
-    "Elegant, honest product comparisons and buying guides for shoppers in the US, UK and Canada.",
+    "Elegant, honest comparisons and buying guides for everyday living.",
   disclosure: "As an Amazon Associate I earn from qualifying purchases.",
 };
 export const slugify = (s: string) =>

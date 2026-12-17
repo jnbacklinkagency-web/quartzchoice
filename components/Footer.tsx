@@ -15,8 +15,8 @@ export default function Footer({ categories }: { categories: string[] }) {
               <Image src="/logo-dark.svg" alt="Quartz Choice" width={190} height={64} />
             </Link>
             <p className="muted" style={{ maxWidth: 320, fontSize: 14.5 }}>
-              Elegant, honest comparisons and buying guides for shoppers in the
-              US, UK and Canada.
+              Elegant, honest comparisons and buying guides for everyday
+              living.
             </p>
             <div className="socials">
               {[

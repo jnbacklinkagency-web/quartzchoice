@@ -38,8 +38,8 @@ export default function Page() {
         <p>
           You can unsubscribe from the newsletter at any time using the link
           in every email, or ask us to delete your data via the contact page.
-          If you are in the UK, EU or Canada, you have the right to access,
-          correct or delete your personal data.
+          Depending on where you live, you may also have the right to
+          access, correct or delete your personal data.
         </p>
         <h2>Contact</h2>
         <p>Questions about privacy? Reach us through the contact page.</p>
