@@ -35,6 +35,21 @@ function parseCsv(text: string): string[][] {
   return rows;
 }
 
+/**
+ * Parses the sheet's "Image Code" column: SiteStripe HTML snippet(s) or
+ * plain image URL(s), pipe-separated for a gallery. Extracts <img src>
+ * from HTML; only https image URLs are kept.
+ */
+const imagesFromSheet = (raw: string): string[] => {
+  const urls: string[] = [];
+  for (const part of raw.split("|")) {
+    const html = part.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1];
+    const url = (html ?? part.trim()).replace(/&amp;/g, "&");
+    if (/^https:\/\/[^\s"']+$/.test(url) && !urls.includes(url)) urls.push(url);
+  }
+  return urls;
+};
+
 const asinOf = (url: string) =>
   url.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i)?.[1]?.toUpperCase() ??
   url.match(/\b([A-Z0-9]{10})\b/)?.[1]?.toUpperCase() ?? "";
@@ -52,6 +67,8 @@ const titleFromUrl = (url: string) => {
  * the Amazon Link — filling the affiliate column later swaps every button
  * automatically within the 5-minute revalidation, no redeploy needed.
  * Unknown ASINs show a minimal honest card; nothing is invented.
+ * Optional "Image Code" column: paste SiteStripe HTML or image URL(s)
+ * (pipe-separated) and the image(s) appear within the revalidation window.
  */
 export async function getProducts(): Promise<Product[]> {
   let text: string;
@@ -76,13 +93,18 @@ export async function getProducts(): Promise<Product[]> {
     if (!amazonLink) continue;
     if (/draft|hide|hidden|remove/i.test(col(r, "status"))) continue;
     const affiliateUrl = col(r, "my affiliate link") || amazonLink;
+    // Optional SiteStripe image code / URL(s) pasted in the sheet.
+    const sheetImages = imagesFromSheet(
+      col(r, "image code") || col(r, "sitestripe image") || col(r, "image"),
+    );
     const asin = asinOf(amazonLink);
     const known = RESEARCHED[asin];
     if (known) {
       const { variantName, ...content } = known;
+      const images = sheetImages.length ? sheetImages : known.images;
       products.push({
-        ...content, videoUrls: [],
-        variants: [{ name: variantName, images: known.images, affiliateUrl: "" }],
+        ...content, images, videoUrls: [],
+        variants: [{ name: variantName, images, affiliateUrl: "" }],
         affiliateUrl, updatedDate: "",
       });
     } else {
@@ -91,7 +113,7 @@ export async function getProducts(): Promise<Product[]> {
         slug: slugify(`${title}-${asin || products.length}`), title,
         category: "New Picks", subcategory: "", brand: "",
         shortDescription: "Freshly added — full research and details coming soon.",
-        longDescription: "", pros: [], cons: [], specs: [], images: [],
+        longDescription: "", pros: [], cons: [], specs: [], images: sheetImages,
         videoUrls: [], variants: [], affiliateUrl,
         comparisonGroup: "", guideSlug: "", featured: false, updatedDate: "",
       });
