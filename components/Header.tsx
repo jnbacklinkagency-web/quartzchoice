@@ -12,7 +12,7 @@ export default function Header({ categories }: { categories: string[] }) {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    const isDark = localStorage.getItem("qc-theme") === "dark";
+    const isDark = localStorage.getItem("qc-theme-v2") === "dark";
     setDark(isDark);
     document.documentElement.dataset.theme = isDark ? "dark" : "light";
   }, []);
@@ -21,7 +21,7 @@ export default function Header({ categories }: { categories: string[] }) {
     const next = !dark;
     setDark(next);
     document.documentElement.dataset.theme = next ? "dark" : "light";
-    localStorage.setItem("qc-theme", next ? "dark" : "light");
+    localStorage.setItem("qc-theme-v2", next ? "dark" : "light");
   };
 
   return (
@@ -76,7 +76,6 @@ export default function Header({ categories }: { categories: string[] }) {
             {categories.slice(0, 8).map((c) => (
               <Link key={c} href={`/categories/${slugify(c)}`}>{c}</Link>
             ))}
-            <Link href="/categories">All Categories</Link>
             <Link href="/guides">Today&apos;s Guides</Link>
             <Link href="/comparisons"><Scale size={15} /> Comparisons</Link>
             <Link href="/about">Why Trust Us</Link>
