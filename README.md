@@ -1,7 +1,7 @@
 # Quartz Choice
 
-Elegant Amazon affiliate site (Design B — Noir Quartz: black/gold dark-first,
-ivory/antique-gold light mode). Next.js App Router + TypeScript, custom CSS,
+Amazon affiliate site in a deep navy-to-teal gradient theme with cream/gold
+accents (dark default, light counterpart), Amazon-style shopping UX, DM Sans + Inter. Next.js App Router + TypeScript, custom CSS,
 Lucide icons only. No Tailwind/shadcn/GSAP — built-ins were simpler and lighter.
 
 ## Run locally
@@ -12,36 +12,27 @@ npm run lint && npm run typecheck && npm run build && npm start
 ```
 Copy `.env.example` to `.env.local` to change the site URL or sheet ID.
 
-## Product data — Google Sheet (fill this in)
+## Product data — Google Sheet
 Sheet: https://docs.google.com/spreadsheets/d/1yCQrBIsNrYyChaF0bvBQEVYDc1diZ5cIruChNrSZ58w/edit
-First tab only. Row 1 must be these exact headers; one row per product variant.
-The site re-reads the sheet every 5 minutes, so edits appear without redeploying.
+First tab, columns: `SL | Amazon Link | My Affiliate Link | Status`.
+One row per product. The site re-reads the sheet every 5 minutes.
 Keep the sheet shared as "Anyone with the link can view".
 
-| Column | What to put |
-|---|---|
-| slug | URL name, e.g. `ceramic-pour-over-set` (same slug on multiple rows = variants) |
-| title | Product name |
-| category | e.g. Home, Beauty, Tech, Kitchen |
-| subcategory | e.g. Coffee, Skincare (used as filter chips) |
-| brand | Brand name |
-| short_description | One-line benefit shown on cards |
-| long_description | Full description (blank line = new paragraph) |
-| pros | Pipe-separated: `Sturdy build\|Easy to clean` |
-| cons | Pipe-separated honest trade-offs |
-| specs | Pipe-separated `Key: Value` pairs: `Material: Ceramic\|Capacity: 600 ml` |
-| image_urls | Pipe-separated image URLs, unlimited (only Amazon-approved media URLs from the sheet; never scraped) |
-| video_urls | Pipe-separated direct video file URLs, unlimited (optional; legacy `video_url` also works) |
-| variant_name | Color/size name for this row, e.g. `Matte Black` |
-| variant_image_url | Image(s) for this variant — pipe-separated if several; shown first in the gallery when the variant is selected |
-| affiliate_url | Your Amazon affiliate link, unchanged (per variant if different) |
-| comparison_group | Same value on products to compare, e.g. `pour-over-sets` |
-| guide_slug | Same value on products in a guide, e.g. `best-coffee-gear` |
-| featured | `yes` to show on the homepage edit |
-| updated_date | e.g. `2026-12-17` |
+- **Amazon Link**: the product's Amazon URL. The ASIN is extracted and merged
+  with researched content in `lib/products-data.ts` (title, specs, pros/cons,
+  category, comparison/guide grouping). Unknown ASINs show a minimal card
+  until researched content is added there.
+- **My Affiliate Link**: your SiteStripe/affiliate link. When filled, every
+  "Check price on Amazon" button uses it unchanged
+  (`rel="sponsored nofollow noopener"`); while empty, buttons use the
+  Amazon Link. Filling it later swaps buttons within ~5 minutes, no redeploy.
+- **Status**: leave blank to publish; `draft`/`hidden` hides the row.
+- **Images**: only Amazon-approved media (SiteStripe image code / PA-API).
+  Add image URLs to the product's `images` in `lib/products-data.ts`;
+  until then an elegant category-icon placeholder shows. Never scrape Amazon.
 
-Rules baked in: no prices/ratings/reviews are displayed, affiliate links keep
-`rel="sponsored nofollow"`, and the Amazon Associate disclosure is site-wide.
+Rules baked in: no prices/ratings/reviews are displayed, and the Amazon
+Associate disclosure is site-wide.
 
 ## Newsletter + contact
 Submissions are validated and saved server-side to `data/newsletter.json` and

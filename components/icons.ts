@@ -1,10 +1,13 @@
 import {
-  Armchair, Baby, Briefcase, Cpu, Dumbbell, Gem, Leaf, PawPrint,
+  Armchair, Baby, Briefcase, Car, Coffee, Cpu, CupSoda, Dumbbell, Gem, Leaf, PawPrint,
   Plane, Shirt, Sparkles, Tent, UtensilsCrossed, type LucideIcon,
 } from "lucide-react";
 
 /** One Lucide icon per category, consistent size/stroke everywhere. */
 const MAP: [RegExp, LucideIcon][] = [
+  [/auto|car|tire|vehicle/i, Car],
+  [/drinkware|bottle|tumbler/i, CupSoda],
+  [/coffee|mug/i, Coffee],
   [/beauty|skin|hair|wellness|makeup/i, Sparkles],
   [/tech|gadget|audio|electronic|smart/i, Cpu],
   [/kitchen|cooking|dining|food/i, UtensilsCrossed],

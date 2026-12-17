@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, Gem } from "lucide-react";
+import { ExternalLink } from "lucide-react";
+import { categoryIcon } from "./icons";
 import type { Product } from "@/lib/products";
 
 export default function ProductCard({ product }: { product: Product }) {
+  const PlaceholderIcon = categoryIcon(product.category);
   const img = product.images[0] ?? product.variants.find((v) => v.images.length)?.images[0];
   return (
     <article className="pcard">
@@ -12,7 +14,7 @@ export default function ProductCard({ product }: { product: Product }) {
           <Image src={img} alt={product.title} fill sizes="(max-width:700px) 100vw, 360px" />
         ) : (
           <span style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center", color: "var(--accent)" }}>
-            <Gem size={44} />
+            <PlaceholderIcon size={52} strokeWidth={1.4} />
           </span>
         )}
       </Link>

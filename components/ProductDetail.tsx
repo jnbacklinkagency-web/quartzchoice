@@ -1,11 +1,13 @@
 "use client";
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { Check, ExternalLink, Gem, Info, Play, X, ZoomIn } from "lucide-react";
+import { Check, ExternalLink, Info, Play, X, ZoomIn } from "lucide-react";
+import { categoryIcon } from "./icons";
 import type { Product } from "@/lib/products";
 import { SITE } from "@/lib/site";
 
 export default function ProductDetail({ product }: { product: Product }) {
+  const PlaceholderIcon = categoryIcon(product.category);
   const [variantIdx, setVariantIdx] = useState(0);
   const [imgIdx, setImgIdx] = useState(0);
   const [zoomed, setZoomed] = useState(false);
@@ -39,7 +41,7 @@ export default function ProductDetail({ product }: { product: Product }) {
                 sizes="(max-width:900px) 100vw, 560px" />
             ) : (
               <span style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center", color: "var(--accent)" }}>
-                <Gem size={64} />
+                <PlaceholderIcon size={76} strokeWidth={1.2} />
               </span>
             )}
             {current && (

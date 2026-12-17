@@ -1,4 +1,5 @@
-import { slugify } from "./site";
+import { humanize, slugify } from "./site";
+import { RESEARCHED } from "./products-data";
 
 export interface Variant { name: string; images: string[]; affiliateUrl: string }
 export interface Product {
@@ -10,7 +11,6 @@ export interface Product {
 }
 
 const SHEET_ID = process.env.SHEET_ID ?? "1yCQrBIsNrYyChaF0bvBQEVYDc1diZ5cIruChNrSZ58w";
-const split = (v: string, sep = "|") => v.split(sep).map((s) => s.trim()).filter(Boolean);
 
 /** Minimal RFC-4180 CSV parser (quoted fields, commas, newlines). */
 function parseCsv(text: string): string[][] {
@@ -35,10 +35,23 @@ function parseCsv(text: string): string[][] {
   return rows;
 }
 
+const asinOf = (url: string) =>
+  url.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i)?.[1]?.toUpperCase() ??
+  url.match(/\b([A-Z0-9]{10})\b/)?.[1]?.toUpperCase() ?? "";
+
+/** Title guess for a not-yet-researched link, from its URL slug segment. */
+const titleFromUrl = (url: string) => {
+  const seg = url.split("/dp/")[0].split("/").filter(Boolean).at(-1) ?? "";
+  return seg && !seg.includes(".") ? humanize(seg) : "Amazon Pick";
+};
+
 /**
- * Reads products from the Google Sheet (first tab, header row required).
- * Rows sharing a slug are variants of one product. Returns [] while the
- * sheet is empty or unreachable, so pages show elegant empty states.
+ * Reads the Google Sheet (columns: SL | Amazon Link | My Affiliate Link |
+ * Status) and merges each row with researched content from products-data.ts
+ * (keyed by ASIN). Button link = "My Affiliate Link" when filled, otherwise
+ * the Amazon Link — filling the affiliate column later swaps every button
+ * automatically within the 5-minute revalidation, no redeploy needed.
+ * Unknown ASINs show a minimal honest card; nothing is invented.
  */
 export async function getProducts(): Promise<Product[]> {
   let text: string;
@@ -54,54 +67,37 @@ export async function getProducts(): Promise<Product[]> {
   const rows = parseCsv(text);
   if (rows.length < 2) return [];
   const head = rows[0].map((h) => h.trim().toLowerCase());
-  if (!head.includes("slug") || !head.includes("title")) return [];
-  const col = (r: string[], name: string) => (r[head.indexOf(name)] ?? "").trim();
+  const col = (r: string[], name: string) =>
+    head.includes(name) ? (r[head.indexOf(name)] ?? "").trim() : "";
 
-  const bySlug = new Map<string, Product>();
+  const products: Product[] = [];
   for (const r of rows.slice(1)) {
-    const slug = slugify(col(r, "slug") || col(r, "title"));
-    const title = col(r, "title");
-    if (!slug || !title) continue;
-    const variant: Variant = {
-      name: col(r, "variant_name"),
-      // A variant may have several images: pipe-separated in variant_image_url.
-      images: split(col(r, "variant_image_url")),
-      affiliateUrl: col(r, "affiliate_url"),
-    };
-    const existing = bySlug.get(slug);
-    if (existing) {
-      if (variant.name || variant.images.length) existing.variants.push(variant);
-      for (const img of split(col(r, "image_urls")))
-        if (!existing.images.includes(img)) existing.images.push(img);
-      for (const vid of [...split(col(r, "video_urls")), ...split(col(r, "video_url"))])
-        if (!existing.videoUrls.includes(vid)) existing.videoUrls.push(vid);
-      continue;
+    const amazonLink = col(r, "amazon link");
+    if (!amazonLink) continue;
+    if (/draft|hide|hidden|remove/i.test(col(r, "status"))) continue;
+    const affiliateUrl = col(r, "my affiliate link") || amazonLink;
+    const asin = asinOf(amazonLink);
+    const known = RESEARCHED[asin];
+    if (known) {
+      const { variantName, ...content } = known;
+      products.push({
+        ...content, videoUrls: [],
+        variants: [{ name: variantName, images: known.images, affiliateUrl: "" }],
+        affiliateUrl, updatedDate: "",
+      });
+    } else {
+      const title = titleFromUrl(amazonLink);
+      products.push({
+        slug: slugify(`${title}-${asin || products.length}`), title,
+        category: "New Picks", subcategory: "", brand: "",
+        shortDescription: "Freshly added — full research and details coming soon.",
+        longDescription: "", pros: [], cons: [], specs: [], images: [],
+        videoUrls: [], variants: [], affiliateUrl,
+        comparisonGroup: "", guideSlug: "", featured: false, updatedDate: "",
+      });
     }
-    bySlug.set(slug, {
-      slug, title,
-      category: col(r, "category") || "Uncategorized",
-      subcategory: col(r, "subcategory"),
-      brand: col(r, "brand"),
-      shortDescription: col(r, "short_description"),
-      longDescription: col(r, "long_description"),
-      pros: split(col(r, "pros")), cons: split(col(r, "cons")),
-      specs: split(col(r, "specs")).map((p) => {
-        const i = p.indexOf(":");
-        return i > 0 ? { key: p.slice(0, i).trim(), value: p.slice(i + 1).trim() }
-                     : { key: p, value: "" };
-      }),
-      images: split(col(r, "image_urls")),
-      // video_urls is pipe-separated (unlimited videos); legacy video_url still works.
-      videoUrls: [...split(col(r, "video_urls")), ...split(col(r, "video_url"))],
-      variants: variant.name || variant.images.length ? [variant] : [],
-      affiliateUrl: col(r, "affiliate_url"),
-      comparisonGroup: slugify(col(r, "comparison_group")),
-      guideSlug: slugify(col(r, "guide_slug")),
-      featured: /^(yes|true|1)$/i.test(col(r, "featured")),
-      updatedDate: col(r, "updated_date"),
-    });
   }
-  return [...bySlug.values()];
+  return products;
 }
 
 export const getProduct = async (slug: string) =>
