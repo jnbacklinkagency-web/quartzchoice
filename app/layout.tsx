@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { DM_Sans, Inter } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
@@ -7,7 +7,7 @@ import { getProducts, categoriesOf } from "@/lib/products";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
-const serif = Playfair_Display({ subsets: ["latin"], variable: "--font-serif", display: "swap" });
+const display = DM_Sans({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 export const metadata: Metadata = {
@@ -37,7 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning>
-      <body className={`${serif.variable} ${sans.variable}`}>
+      <body className={`${display.variable} ${sans.variable}`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <Header categories={categories} />
         <main>{children}</main>
