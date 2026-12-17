@@ -5,13 +5,14 @@ import { SITE, slugify } from "@/lib/site";
 
 export default function Footer({ categories }: { categories: string[] }) {
   return (
-    <footer className="site">
+    <>
+      <a href="#top" className="back-to-top-strip">Back to top</a>
+      <footer className="site">
       <div className="wrap">
         <div className="footer-grid">
           <div>
             <Link href="/" className="logo" aria-label="Quartz Choice home">
-              <Image className="dark" src="/logo-dark.svg" alt="Quartz Choice" width={210} height={70} />
-              <Image className="light" src="/logo-light.svg" alt="Quartz Choice" width={210} height={70} />
+              <Image src="/logo-dark.svg" alt="Quartz Choice" width={190} height={64} />
             </Link>
             <p className="muted" style={{ maxWidth: 320, fontSize: 14.5 }}>
               Elegant, honest comparisons and buying guides for shoppers in the
@@ -66,6 +67,7 @@ export default function Footer({ categories }: { categories: string[] }) {
           </span>
         </div>
       </div>
-    </footer>
+      </footer>
+    </>
   );
 }

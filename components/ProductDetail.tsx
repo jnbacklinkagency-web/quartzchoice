@@ -98,12 +98,6 @@ export default function ProductDetail({ product }: { product: Product }) {
             </>
           )}
 
-          {cta}
-          <p className="muted" style={{ fontSize: 12.5, display: "flex", gap: 7, marginTop: 14 }}>
-            <Info size={15} style={{ flex: "none", marginTop: 2 }} />
-            {SITE.disclosure} Price and availability can change on Amazon.
-          </p>
-
           {(product.pros.length > 0 || product.cons.length > 0) && (
             <div className="proscons" style={{ marginTop: 30 }}>
               {product.pros.length > 0 && (
@@ -121,6 +115,20 @@ export default function ProductDetail({ product }: { product: Product }) {
             </div>
           )}
         </div>
+
+        <aside className="buybox" aria-label="Buy on Amazon">
+          <p style={{ margin: "0 0 6px", fontSize: 14 }}>
+            See the current price and availability on Amazon.
+          </p>
+          <p className="muted" style={{ margin: "0 0 16px", fontSize: 13 }}>
+            {variant?.name ? `Selected: ${variant.name}` : "Ships and sold via Amazon checkout."}
+          </p>
+          {cta ?? <p className="muted" style={{ fontSize: 13.5 }}>Amazon link coming soon.</p>}
+          <p className="fine">
+            <Info size={15} />
+            <span>{SITE.disclosure} Price and availability can change on Amazon.</span>
+          </p>
+        </aside>
       </div>
 
       {product.longDescription && (
@@ -131,7 +139,7 @@ export default function ProductDetail({ product }: { product: Product }) {
       )}
 
       {product.specs.length > 0 && (
-        <section style={{ paddingBottom: 60, maxWidth: 760 }}>
+        <section className="panel" style={{ marginBottom: 40, maxWidth: 860 }}>
           <h2>Specifications</h2>
           <table className="specs">
             <tbody>

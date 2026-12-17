@@ -2,11 +2,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Gem, Search } from "lucide-react";
+import { ChevronDown, Gem, Search } from "lucide-react";
 
 interface Hit { slug: string; title: string; category: string }
 
-export default function SearchBox({ initial = "" }: { initial?: string }) {
+export default function SearchBox({ initial = "", variant = "page" }: {
+  initial?: string; variant?: "page" | "header";
+}) {
   const [q, setQ] = useState(initial);
   const [hits, setHits] = useState<Hit[]>([]);
   const router = useRouter();
@@ -23,15 +25,20 @@ export default function SearchBox({ initial = "" }: { initial?: string }) {
   }, [q]);
 
   return (
-    <form className="search-wrap" role="search"
+    <form className={`search-wrap${variant === "page" ? " search-page" : ""}`} role="search"
       onSubmit={(e) => { e.preventDefault(); router.push(`/search?q=${encodeURIComponent(q)}`); setHits([]); }}>
-      <label htmlFor="site-search" style={{ position: "absolute", left: -9999 }}>Search products</label>
-      <input id="site-search" type="search" value={q} autoComplete="off"
-        placeholder="Search products, categories, brands…"
-        onChange={(e) => setQ(e.target.value)}
-        style={{ borderRadius: 999, padding: "16px 24px 16px 52px", fontSize: 16 }} />
-      <Search size={20} color="var(--accent)"
-        style={{ position: "absolute", left: 20, top: "50%", transform: "translateY(-50%)" }} />
+      <div className="search-bar">
+        <span className="search-all" aria-hidden="true">All <ChevronDown size={13} /></span>
+        <label htmlFor={`site-search-${variant}`} style={{ position: "absolute", left: -9999 }}>
+          Search Quartz Choice
+        </label>
+        <input id={`site-search-${variant}`} type="search" value={q} autoComplete="off"
+          placeholder="Search Quartz Choice"
+          onChange={(e) => setQ(e.target.value)} />
+        <button type="submit" className="search-go" aria-label="Search">
+          <Search size={20} />
+        </button>
+      </div>
       {hits.length > 0 && (
         <div className="suggestions">
           {hits.map((h) => (

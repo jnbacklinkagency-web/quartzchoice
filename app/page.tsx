@@ -20,7 +20,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="hero wrap">
+      <div className="wrap"><section className="hero-banner">
         <span className="eyebrow">Curated for US · UK · Canada</span>
         <h1>Beautiful things,<br /><em>chosen with care.</em></h1>
         <p>
@@ -31,9 +31,9 @@ export default async function HomePage() {
           <Link href="/categories" className="btn">Browse categories <ArrowRight size={17} /></Link>
           <Link href="/guides" className="btn ghost"><BookOpen size={17} /> Latest guides</Link>
         </div>
-      </section>
+      </section></div>
 
-      <section className="block wrap">
+      <section className="block wrap overlap">
         <SectionHead eyebrow="Shop by category" title="Every category, one standard" href="/categories" />
         {categories.length === 0 ? (
           <EmptyState title="The collection is being curated">
@@ -52,6 +52,7 @@ export default async function HomePage() {
                   <span className="muted" style={{ fontSize: 14 }}>
                     {count} {count === 1 ? "pick" : "picks"}
                   </span>
+                  <span className="shop teal">Shop now</span>
                 </Link>
               );
             })}
@@ -60,7 +61,7 @@ export default async function HomePage() {
       </section>
 
       <Reveal>
-        <section className="block wrap">
+        <section className="block wrap"><div className="panel">
           <SectionHead eyebrow="Featured" title="This season’s edit" href="/categories" linkLabel="All products" />
           {shown.length === 0 ? (
             <EmptyState title="Featured picks coming soon">
@@ -72,7 +73,7 @@ export default async function HomePage() {
               {shown.map((p) => <ProductCard key={p.slug} product={p} />)}
             </div>
           )}
-        </section>
+        </div></section>
       </Reveal>
 
       <Reveal>

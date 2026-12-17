@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Gem } from "lucide-react";
+import { ExternalLink, Gem } from "lucide-react";
 import type { Product } from "@/lib/products";
 
 export default function ProductCard({ product }: { product: Product }) {
@@ -25,9 +25,15 @@ export default function ProductCard({ product }: { product: Product }) {
             {product.variants.slice(0, 6).map((v, i) => <span key={i} title={v.name} />)}
           </span>
         )}
-        <Link href={`/product/${product.slug}`} className="btn ghost">
-          View details <ArrowRight size={16} />
-        </Link>
+        {product.affiliateUrl ? (
+          <a href={product.affiliateUrl} target="_blank" rel="sponsored nofollow noopener" className="btn">
+            Check price on Amazon <ExternalLink size={15} />
+          </a>
+        ) : (
+          <Link href={`/product/${product.slug}`} className="teal" style={{ fontSize: 13.5 }}>
+            See details
+          </Link>
+        )}
       </div>
     </article>
   );
