@@ -6,6 +6,7 @@ import { Check, ExternalLink, X } from "lucide-react";
 import { getProducts } from "@/lib/products";
 import { humanize, SITE } from "@/lib/site";
 import { Breadcrumbs } from "@/components/ui";
+import ProductArt from "@/components/ProductArt";
 
 export const revalidate = 300;
 
@@ -39,11 +40,13 @@ export default async function ComparisonPage({ params }: { params: Promise<{ gro
                 <th aria-label="Attribute" />
                 {items.map((p) => (
                   <th key={p.slug}>
-                    {p.images[0] && (
-                      <span style={{ position: "relative", display: "block", width: 150, height: 110, marginBottom: 12, borderRadius: 12, overflow: "hidden" }}>
+                    <span style={{ position: "relative", display: "block", width: 150, height: 110, marginBottom: 12, borderRadius: 12, overflow: "hidden" }}>
+                      {p.images[0] ? (
                         <Image src={p.images[0]} alt={p.title} fill sizes="150px" style={{ objectFit: "cover" }} />
-                      </span>
-                    )}
+                      ) : (
+                        <ProductArt art={p.art} title={p.title} />
+                      )}
+                    </span>
                     <Link href={`/product/${p.slug}`}>{p.title}</Link>
                     {p.brand && <div className="muted" style={{ fontSize: 13, fontFamily: "var(--font-sans)" }}>by {p.brand}</div>}
                   </th>

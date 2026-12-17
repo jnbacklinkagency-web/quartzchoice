@@ -1,5 +1,5 @@
 import { humanize, slugify } from "./site";
-import { RESEARCHED } from "./products-data";
+import { RESEARCHED, type ArtVariant } from "./products-data";
 
 export interface Variant { name: string; images: string[]; affiliateUrl: string }
 export interface Product {
@@ -7,7 +7,7 @@ export interface Product {
   shortDescription: string; longDescription: string; pros: string[]; cons: string[];
   specs: { key: string; value: string }[]; images: string[]; videoUrls: string[];
   variants: Variant[]; affiliateUrl: string; comparisonGroup: string; guideSlug: string;
-  featured: boolean; updatedDate: string;
+  featured: boolean; updatedDate: string; art: ArtVariant;
 }
 
 const SHEET_ID = process.env.SHEET_ID ?? "1yCQrBIsNrYyChaF0bvBQEVYDc1diZ5cIruChNrSZ58w";
@@ -71,36 +71,37 @@ const titleFromUrl = (url: string) => {
  * (pipe-separated) and the image(s) appear within the revalidation window.
  */
 export async function getProducts(): Promise<Product[]> {
-  let text: string;
+  let text = "";
   try {
     const res = await fetch(
       `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv`,
       { next: { revalidate: 300 } },
     );
-    if (!res.ok) return [];
-    text = await res.text();
-  } catch { return []; }
+    if (res.ok) text = await res.text();
+  } catch { /* sheet unreachable: code-side products below still show */ }
 
-  const rows = parseCsv(text);
-  if (rows.length < 2) return [];
+  const rows = text ? parseCsv(text) : [];
+  if (rows.length < 2) rows.push([]);
   const head = rows[0].map((h) => h.trim().toLowerCase());
   const col = (r: string[], name: string) =>
     head.includes(name) ? (r[head.indexOf(name)] ?? "").trim() : "";
 
   const products: Product[] = [];
+  const seenAsins = new Set<string>();
   for (const r of rows.slice(1)) {
     const amazonLink = col(r, "amazon link");
     if (!amazonLink) continue;
+    const asin = asinOf(amazonLink);
+    if (asin) seenAsins.add(asin);
     if (/draft|hide|hidden|remove/i.test(col(r, "status"))) continue;
     const affiliateUrl = col(r, "my affiliate link") || amazonLink;
     // Optional SiteStripe image code / URL(s) pasted in the sheet.
     const sheetImages = imagesFromSheet(
       col(r, "image code") || col(r, "sitestripe image") || col(r, "image"),
     );
-    const asin = asinOf(amazonLink);
     const known = RESEARCHED[asin];
     if (known) {
-      const { variantName, ...content } = known;
+      const { variantName, ...content } = known; // sheet affiliateUrl below overrides code-side
       const images = sheetImages.length ? sheetImages : known.images;
       products.push({
         ...content, images, videoUrls: [],
@@ -115,9 +116,21 @@ export async function getProducts(): Promise<Product[]> {
         shortDescription: "Freshly added — full research and details coming soon.",
         longDescription: "", pros: [], cons: [], specs: [], images: sheetImages,
         videoUrls: [], variants: [], affiliateUrl,
-        comparisonGroup: "", guideSlug: "", featured: false, updatedDate: "",
+        comparisonGroup: "", guideSlug: "", featured: false, updatedDate: "", art: "generic",
       });
     }
+  }
+  // Code-side researched products with an owner-supplied affiliate link
+  // display even before they get a sheet row; a sheet row for the same
+  // ASIN (handled above) wins for affiliate link and image.
+  for (const [asin, known] of Object.entries(RESEARCHED)) {
+    if (!known.affiliateUrl || seenAsins.has(asin)) continue;
+    const { variantName, affiliateUrl, ...content } = known;
+    products.push({
+      ...content, videoUrls: [],
+      variants: [{ name: variantName, images: known.images, affiliateUrl: "" }],
+      affiliateUrl, updatedDate: "",
+    });
   }
   return products;
 }

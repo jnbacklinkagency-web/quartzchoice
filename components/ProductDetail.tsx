@@ -2,12 +2,11 @@
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { Check, ExternalLink, Info, Play, X, ZoomIn } from "lucide-react";
-import { categoryIcon } from "./icons";
+import ProductArt from "./ProductArt";
 import type { Product } from "@/lib/products";
 import { SITE } from "@/lib/site";
 
 export default function ProductDetail({ product }: { product: Product }) {
-  const PlaceholderIcon = categoryIcon(product.category);
   const [variantIdx, setVariantIdx] = useState(0);
   const [imgIdx, setImgIdx] = useState(0);
   const [zoomed, setZoomed] = useState(false);
@@ -34,15 +33,13 @@ export default function ProductDetail({ product }: { product: Product }) {
         <div>
           <div className={`gallery-main${zoomed ? " zoomed" : ""}`}
             onClick={() => current && setZoomed(!zoomed)}
-            role="button" tabIndex={0} aria-label={zoomed ? "Zoom out" : "Zoom in"}
+            role={current ? "button" : undefined} tabIndex={current ? 0 : -1} aria-label={current ? (zoomed ? "Zoom out" : "Zoom in") : undefined}
             onKeyDown={(e) => e.key === "Enter" && current && setZoomed(!zoomed)}>
             {current ? (
               <Image src={current} alt={product.title} fill priority
                 sizes="(max-width:900px) 100vw, 560px" />
             ) : (
-              <span style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "center", color: "var(--accent)" }}>
-                <PlaceholderIcon size={76} strokeWidth={1.2} />
-              </span>
+              <ProductArt art={product.art} title={product.title} />
             )}
             {current && (
               <span className="icon-btn" style={{ position: "absolute", right: 14, bottom: 14, background: "var(--surface)" }}>

@@ -2,17 +2,24 @@
  * Researched product content, keyed by ASIN. The Google Sheet supplies the
  * Amazon link + the owner's affiliate link per row; this file supplies the
  * editorial content (researched from manufacturer / listing specs — no
- * invented prices, ratings or reviews). Product images stay empty until
- * Amazon-approved SiteStripe image URLs are provided; drop them into
- * `images` here and they appear everywhere automatically.
+ * invented prices, ratings or reviews). Product images stay empty until a real image URL is provided via the
+ * sheet Image Code column; until then `art` picks a premium illustrated
+ * placeholder (components/ProductArt.tsx), never a fake photo.
  */
+export type ArtVariant =
+  | "tire-gauge" | "cleaning-gel" | "bottle-black-cherry"
+  | "tumbler-rose-quartz" | "bottle-denim" | "jump-starter" | "generic";
+
 export interface ResearchedProduct {
   slug: string; title: string; category: string; subcategory: string;
   brand: string; shortDescription: string; longDescription: string;
   pros: string[]; cons: string[];
   specs: { key: string; value: string }[];
-  images: string[]; variantName: string;
+  images: string[]; variantName: string; art: ArtVariant;
   comparisonGroup: string; guideSlug: string; featured: boolean;
+  /** Owner-supplied affiliate link: product shows even without a sheet row;
+   *  a later sheet row for the same ASIN wins (affiliate + image). */
+  affiliateUrl?: string;
 }
 
 const owalaSpecs = (color: string, model: string) => [
@@ -70,7 +77,7 @@ export const RESEARCHED: Record<string, ResearchedProduct> = {
       { key: "Color (this link)", value: "Silver, 1 pack" },
       { key: "Warranty", value: "1 year (manufacturer)" },
     ],
-    images: [], variantName: "Silver · 1 Pack",
+    images: [], variantName: "Silver · 1 Pack", art: "tire-gauge",
     comparisonGroup: "", guideSlug: "car-essentials-guide", featured: true,
   },
   B081T7N948: {
@@ -100,7 +107,7 @@ export const RESEARCHED: Record<string, ResearchedProduct> = {
       { key: "Dimensions", value: "2.36 × 2.36 × 2.68 in" },
       { key: "Other options", value: "Orange, purple, yellow, pink; 2-packs and 4-packs on Amazon" },
     ],
-    images: [], variantName: "Blue · Lavender · 1 Jar",
+    images: [], variantName: "Blue · Lavender · 1 Jar", art: "cleaning-gel",
     comparisonGroup: "", guideSlug: "car-essentials-guide", featured: true,
   },
   B0FJN3BTPV: {
@@ -112,7 +119,7 @@ export const RESEARCHED: Record<string, ResearchedProduct> = {
       "The bottle built around its lid: Owala's patented FreeSip spout lets you sip upright through the built-in straw or tilt back and swig from the wide spout opening. A push-button cover keeps the spout clean, and the carry loop doubles as a lock so it won't pop open in a bag.\n\nTriple-layer vacuum-insulated stainless steel keeps water cold for up to 24 hours. This link is the 24 oz in Black Cherry; the range also comes in 32 oz and 40 oz in many colors. Note it is a cold-water bottle — Owala says not to use it with hot, carbonated or perishable liquids.",
     pros: owalaPros, cons: owalaCons,
     specs: owalaSpecs("Black Cherry", "C08796"),
-    images: [], variantName: "24 oz · Black Cherry",
+    images: [], variantName: "24 oz · Black Cherry", art: "bottle-black-cherry",
     comparisonGroup: "insulated-bottles-and-tumblers",
     guideSlug: "insulated-bottle-guide", featured: true,
   },
@@ -146,7 +153,7 @@ export const RESEARCHED: Record<string, ResearchedProduct> = {
       { key: "Sizes in range", value: "14, 20, 30, 40 and 64 oz (many colors on Amazon)" },
       { key: "Warranty", value: "Stanley lifetime warranty (manufacturer)" },
     ],
-    images: [], variantName: "30 oz · Rose Quartz 2.0",
+    images: [], variantName: "30 oz · Rose Quartz 2.0", art: "tumbler-rose-quartz",
     comparisonGroup: "insulated-bottles-and-tumblers",
     guideSlug: "insulated-bottle-guide", featured: true,
   },
@@ -159,8 +166,46 @@ export const RESEARCHED: Record<string, ResearchedProduct> = {
       "Same FreeSip idea, different colorway: sip upright through the built-in straw or tilt back to swig from the spout, with a push-button lid that keeps the spout covered and a carry loop that locks it shut.\n\nTriple-layer vacuum-insulated stainless steel keeps water cold for up to 24 hours, and the wide mouth takes ice easily. This link is the 24 oz in Denim (blue/teal); 32 oz and 40 oz sizes and many other colors are on Amazon. Cold water only — not for hot, carbonated or perishable liquids.",
     pros: owalaPros, cons: owalaCons,
     specs: owalaSpecs("Denim (blue/teal)", "C06060"),
-    images: [], variantName: "24 oz · Denim",
+    images: [], variantName: "24 oz · Denim", art: "bottle-denim",
     comparisonGroup: "insulated-bottles-and-tumblers",
     guideSlug: "insulated-bottle-guide", featured: true,
+  },
+
+  B015TKUPIC: {
+    slug: "noco-boost-gb40-1000a-jump-starter",
+    title: "NOCO Boost GB40 12V 1000A UltraSafe Portable Lithium Jump Starter",
+    category: "Automotive", subcategory: "Jump Starters", brand: "NOCO",
+    shortDescription: "1000A lithium jump starter for gas engines up to 6.0L and diesel up to 3.0L — spark-proof, with USB power bank and LED flashlight.",
+    longDescription:
+      "A compact lithium jump starter rated at 1,000 peak amps for 12V lead-acid batteries: NOCO rates it for gasoline engines up to 6.0 liters and diesel engines up to 3.0 liters, with up to 20 jump starts on a single charge. It suits cars, trucks, SUVs, motorcycles, boats, ATVs and more.\n\nUltraSafe technology makes the clamps spark-proof with reverse-polarity protection, so connecting them the wrong way round does not cause a spark. Beyond jump starting, it doubles as a USB power bank for phones and tablets and has a 100-lumen LED flashlight with seven modes including SOS and emergency strobe. The IP65 rubberized enclosure shrugs off dust and water, and it recharges over USB in about 3 hours at 2.1A — worth topping up every few months so it is ready when you need it.",
+    pros: [
+      "1,000 peak amps — up to 20 jump starts per charge (manufacturer)",
+      "Spark-proof clamps with reverse-polarity protection",
+      "Doubles as a USB power bank and 100-lumen LED flashlight (7 modes, SOS)",
+      "IP65 water-resistant, rubberized enclosure; compact glove-box size",
+      "Recharges in about 3 hours from a 2.1A USB source",
+    ],
+    cons: [
+      "12V lead-acid systems only; check your engine size against the 6.0L gas / 3.0L diesel rating",
+      "Needs periodic recharging in storage to stay ready",
+      "Larger engines or fully dead batteries may need a bigger model (GB70/GB150 range)",
+      "Jump-start count varies with engine, battery condition and temperature",
+    ],
+    specs: [
+      { key: "Peak current", value: "1,000 amps (manufacturer rating)" },
+      { key: "Engine rating", value: "Gas up to 6.0L, diesel up to 3.0L, 12V lead-acid" },
+      { key: "Jump starts", value: "Up to 20 per charge (manufacturer)" },
+      { key: "Internal battery", value: "24 Wh lithium-ion" },
+      { key: "Safety", value: "UltraSafe spark-proof, reverse-polarity protection" },
+      { key: "USB", value: "5V 2.1A output (power bank); recharges via USB in ~3 h at 2.1A" },
+      { key: "Flashlight", value: "100 lumens, 7 modes incl. SOS and emergency strobe" },
+      { key: "Enclosure", value: "IP65, rubberized over-molded case" },
+      { key: "Size / weight", value: "7.72 × 3.16 × 1.71 in, 2.45 lb (manufacturer)" },
+      { key: "Warranty", value: "1 year (manufacturer)" },
+      { key: "Other options", value: "GB20 (500A), GB70 (2000A), GB150 (3000A) in the Boost range on Amazon" },
+    ],
+    images: [], variantName: "GB40 · 1000A", art: "jump-starter",
+    comparisonGroup: "", guideSlug: "car-essentials-guide", featured: true,
+    affiliateUrl: "https://www.amazon.com/NOCO-GB40-UltraSafe-Lithium-Starter/dp/B015TKUPIC?psc=1&linkCode=ll2&tag=jnaffiliate64-20&linkId=cfe3859355a35f31c731d6e120a16753&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
   },
 };
