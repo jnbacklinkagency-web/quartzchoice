@@ -1,0 +1,10 @@
+node_modules/
+.next/
+data/*.json
+.env*.local
+*.tsbuildinfo
+
+# Logo PNGs are embedded in SVG wrappers so the repo can be pushed as text;
+# originals live in ../logos/website-versions/
+public/*.png
+app/icon.png
