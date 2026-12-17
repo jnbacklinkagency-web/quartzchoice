@@ -9,10 +9,10 @@ import { slugify } from "@/lib/site";
 
 export default function Header({ categories }: { categories: string[] }) {
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
 
   useEffect(() => {
-    const isDark = localStorage.getItem("qc-theme-v2") === "dark";
+    const isDark = localStorage.getItem("qc-theme-v3") !== "light";
     setDark(isDark);
     document.documentElement.dataset.theme = isDark ? "dark" : "light";
   }, []);
@@ -21,7 +21,7 @@ export default function Header({ categories }: { categories: string[] }) {
     const next = !dark;
     setDark(next);
     document.documentElement.dataset.theme = next ? "dark" : "light";
-    localStorage.setItem("qc-theme-v2", next ? "dark" : "light");
+    localStorage.setItem("qc-theme-v3", next ? "dark" : "light");
   };
 
   return (

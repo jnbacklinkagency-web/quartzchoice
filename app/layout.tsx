@@ -36,8 +36,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ],
   };
   return (
-    <html lang="en" data-theme="light" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <body className={`${display.variable} ${sans.variable}`}>
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('qc-theme-v3')==='light')document.documentElement.dataset.theme='light'}catch(e){}" }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <Header categories={categories} />
         <main>{children}</main>
